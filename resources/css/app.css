@@ -1,0 +1,166 @@
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/*
+ * Rydex design tokens. Tailwind's default colours are removed on purpose:
+ * only the brand palette below can be used in templates.
+ */
+@theme {
+    --color-*: initial;
+
+    --color-night: #0b0a0b;
+    --color-surface: #151314;
+    --color-surface-2: #1e1b1c;
+    --color-line: #2b2628;
+    --color-text: #f4f1ee;
+    --color-muted: #a79f9b;
+    --color-maroon: #5c0f1a;
+    --color-maroon-deep: #3a0a11;
+    --color-red: #e0242f;
+    --color-red-soft: #ff5a63;
+
+    /* Status colours: always paired with a text label. */
+    --color-green: #5fa777;
+    --color-amber: #d9a441;
+    --color-grey: #7a7270;
+
+    --color-white: #ffffff;
+    --color-black: #000000;
+
+    --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Barlow Condensed', 'Barlow', ui-sans-serif, system-ui, sans-serif;
+
+    --radius-md: 0.375rem;
+
+    --ease-out-quick: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@layer base {
+    html {
+        color-scheme: dark;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        @apply bg-night font-sans text-[15px] leading-[1.55] text-text antialiased;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        @apply font-display font-semibold tracking-[0.01em] text-text;
+    }
+
+    ::selection {
+        @apply bg-maroon text-text;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-red;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    * {
+        scrollbar-color: var(--color-line) transparent;
+    }
+}
+
+/* Money, dates and counts line up in columns. */
+@utility num {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Small uppercase label: table headers, KPI labels. */
+@utility label-caps {
+    @apply font-display text-xs font-semibold tracking-[0.08em] text-muted uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/*
+ * Printing: reports go out on white paper in black ink. Anything inside .print-sheet drops the dark theme.
+ */
+@media print {
+    @page {
+        margin: 14mm 12mm;
+    }
+
+    html {
+        color-scheme: light;
+    }
+
+    body {
+        background: #ffffff !important;
+        color: #000000;
+        font-size: 11pt;
+    }
+
+    .print-sheet,
+    .print-sheet * {
+        color: #000000 !important;
+        background: transparent !important;
+        border-color: #bdbdbd !important;
+        box-shadow: none !important;
+    }
+
+    /* Tables fit the page width: no scroll containers, tighter cells, smaller type. */
+    .print-sheet .overflow-x-auto,
+    .print-sheet .overflow-hidden {
+        overflow: visible !important;
+    }
+
+    .print-sheet table {
+        width: 100% !important;
+        min-width: 0 !important;
+        font-size: 9pt;
+    }
+
+    .print-sheet th,
+    .print-sheet td {
+        padding: 4pt 5pt !important;
+    }
+
+    .print-sheet thead {
+        display: table-header-group;
+    }
+
+    .print-sheet tr {
+        break-inside: avoid;
+    }
+}
+
+/* Tach needle: one sweep on load, then rests on its reading. */
+.tach-needle {
+    transform: rotate(var(--needle));
+    animation: needle-sweep 1.2s var(--ease-out-quick) 0.15s both;
+}
+
+@keyframes needle-sweep {
+    from {
+        transform: rotate(135deg);
+    }
+    to {
+        transform: rotate(var(--needle));
+    }
+}
